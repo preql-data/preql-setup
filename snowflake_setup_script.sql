@@ -7,8 +7,8 @@ set grant_access_to_all_dbs = True;
 -- If you aren't granting access to all DBs above, list DBs that contain Fivetran data, source data, and/or first party data you intend to use Preql with (comma separated):
 SET dbs = 'TEST,TEST2';
 
--- Set a password for the Preql user in your Snowflake
-SET user_password = 'Test1234!';
+-- Paste the RSA public key for the Preql user (without PEM headers/footers and without line breaks)
+SET rsa_public_key = 'MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA...';
 
 -- Designate a name for your Preql Warehouse, Database, and User (or leave these defaults)
 SET warehouse_name = 'PREQL_WAREHOUSE';
@@ -29,8 +29,8 @@ USE ROLE securityadmin;
 CREATE ROLE IF NOT EXISTS IDENTIFIER ($role_name);
 GRANT ROLE IDENTIFIER ($role_name) TO ROLE sysadmin;
 
--- Creates a user for Preql and applies role
-CREATE USER IF NOT EXISTS IDENTIFIER ($user_name) PASSWORD = $user_password DEFAULT_ROLE = $role_name DEFAULT_WAREHOUSE = $warehouse_name;
+-- Creates a user for Preql and applies role with key-pair authentication
+CREATE USER IF NOT EXISTS IDENTIFIER ($user_name) RSA_PUBLIC_KEY = $rsa_public_key DEFAULT_ROLE = $role_name DEFAULT_WAREHOUSE = $warehouse_name TYPE = SERVICE;
 GRANT ROLE IDENTIFIER ($role_name) TO USER IDENTIFIER ($user_name);
 
 -- Changes role to sysadmin for warehouse/database steps
