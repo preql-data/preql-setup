@@ -4,8 +4,8 @@ USE ROLE ACCOUNTADMIN;
 SET company_name = 'company_name'; -- No spaces, just underscores
 SET company_uuid = 'fdbb3c0c_5cfe-41d0_8010_374e4566ab6e';
 
--- Set a password for the Preql user in your Snowflake
-SET user_password = 'Test1234!';
+-- Paste the RSA public key for the Preql user (without PEM headers/footers and without line breaks)
+SET rsa_public_key = 'MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA...';
 
 
 -- Please don't change anything below this line
@@ -29,8 +29,8 @@ SET role_name = 'MANAGED_PREQL_' || upper($company_name) || '_' || upper($compan
 CREATE ROLE IF NOT EXISTS IDENTIFIER ($role_name);
 GRANT ROLE IDENTIFIER ($role_name) TO ROLE sysadmin;
 
--- Creates a user for Preql and applies role
-CREATE USER IF NOT EXISTS IDENTIFIER ($user_name) PASSWORD = $user_password DEFAULT_ROLE = $role_name DEFAULT_WAREHOUSE = $warehouse_name;
+-- Creates a user for Preql and applies role with key-pair authentication
+CREATE USER IF NOT EXISTS IDENTIFIER ($user_name) RSA_PUBLIC_KEY = $rsa_public_key DEFAULT_ROLE = $role_name DEFAULT_WAREHOUSE = $warehouse_name TYPE = SERVICE;
 GRANT ROLE IDENTIFIER ($role_name) TO USER IDENTIFIER ($user_name);
 
 -- Create databases for Preql and Raw
